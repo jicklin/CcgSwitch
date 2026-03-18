@@ -338,10 +338,23 @@ struct ToolDetailView: View {
     
     // MARK: - Helpers
     private func formField(_ label: String, text: Binding<String>, icon: String, placeholder: String) -> some View {
-        HStack(alignment: .center) {
+        // 创建一个拦截换行符的 Binding，强制单行
+        let singleLineBinding = Binding<String>(
+            get: { text.wrappedValue },
+            set: { newValue in
+                let filtered = newValue.replacingOccurrences(of: "\n", with: "").replacingOccurrences(of: "\r", with: "")
+                if text.wrappedValue != filtered {
+                    text.wrappedValue = filtered
+                }
+            }
+        )
+        
+        return HStack(alignment: .center) {
             Image(systemName: icon).frame(width: 16).foregroundColor(toolColor)
             Text(label).frame(width: 90, alignment: .leading)
-            TextField(placeholder, text: text).textFieldStyle(.roundedBorder)
+            TextField(placeholder, text: singleLineBinding)
+                .textFieldStyle(.roundedBorder)
+                .lineLimit(1)
         }
     }
     
