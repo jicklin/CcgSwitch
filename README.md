@@ -2,14 +2,16 @@
 
 CcgSwitch 是一款专为 Mac 平台原生的 AI 工具快捷配置切换器，支持为当前主流的 AI 编程辅助工具一键切换 API 站点及模型配置。
 
-![App Icon](./CcgSwitch/Assets.xcassets/AppIcon.appiconset/app_icon.png)
+<p align="center">
+  <img src="./CcgSwitch/Assets.xcassets/AppIcon.appiconset/icon_512x512.png" width="128" alt="CcgSwitch App Icon">
+</p>
 
 ## 核心功能
 
 *   **多工具管理：** 专门针对开发者常用的三大 AI 辅助工具量身定制：
     *   **Claude Code** (`claude`)
     *   **Gemini CLI** (`gemini`)
-    *   **OpneAI Codex / ChatGPT** (`codex`)
+    *   **OpenAI Codex / ChatGPT** (`codex`)
 *   **配置项便捷切换：** 
     *   可视化编辑 API Base URL 及 API Key。
     *   自动抓取并解析你系统中现有的配置文件（例如 `~/.claude/settings.json`、`~/.codex/config.toml` 或 `~/.zshrc` 中的通用环境变量配置）。
@@ -17,8 +19,8 @@ CcgSwitch 是一款专为 Mac 平台原生的 AI 工具快捷配置切换器，�
 *   **模型测试及筛选：** 
     *   一键测试当前 API Base URL 的连通性及响应测速。
     *   自动提取当前站点可用的模型列表，并智能过滤出与当前选中工具匹配的模型名称（支持关键字高亮识别及一键复制）。
-    *   保存配置时自动清理非法换行符、空格引起的粘贴乱码问题。
-*   **原生极致体验：** 采用 SwiftUI 构建纯原生 macOS 界面，提供平滑丝滑的交互动画与现代化的界面风格。适配深色及浅色模式。
+    *   保存配置时自动清理非法换行符、回车与前后空格，避免因复制粘贴引发的配置错误。
+*   **原生极致体验：** 采用 SwiftUI 构建纯原生 macOS 界面，提供平滑丝滑的交互动画与现代化的界面风格。适配深色及浅色模式。拥有完美适配 macOS 规范的自带透明圆角与阴影反馈的高清图标。
 
 ## 系统要求
 
@@ -28,11 +30,18 @@ CcgSwitch 是一款专为 Mac 平台原生的 AI 工具快捷配置切换器，�
 
 1.  克隆本仓库到本地：
     ```bash
-    git clone https://github.com/your-username/CcgSwitch.git
+    git clone git@github.com:jicklin/CcgSwitch.git
     cd CcgSwitch
     ```
 2.  使用 Xcode 打开 `CcgSwitch.xcodeproj` 项目文件。
 3.  按 `Cmd + R` 编译并在模拟器或物理机上运行。
+
+> **提示：** 预编译的 Release 版本可能会在项目的 GitHub [Releases 页面](https://github.com/jicklin/CcgSwitch/releases) 发布。
+
+## 数据存储
+
+你的所有配置和历史记录都以纯本文 JSON 格式保存在本地，方便且安全：
+* `~/Library/Application Support/CcgSwitch/app_data.json`
 
 ## 目录结构分析
 
@@ -48,12 +57,13 @@ CcgSwitch 是一款专为 Mac 平台原生的 AI 工具快捷配置切换器，�
 *   **Services:** 后端支撑。
     *   `ConfigurationManager.swift`: 直接与宿主机的文件系统交互，读取、写入 `~/.claude` 等对应的环境并绕过系统限制。
     *   `APIService.swift`: 负责发送网络请求至配置的 Base URL 测试连通性和提供模型 JSON 的拉取。
+    *   `StorageService.swift`: 负责存取用户设置和历史配置项的本地化保存。
 
 ## 故障排查
 
-*   **Q: 无法正确读取系统当前的配置文件状态或 `App Sandbox` 受到限制？**
-    *   **A:** 我们需要读写位于用户目录下的系统配置文件，因此必需确保项目的 `App Sandbox` 已彻底禁用。如果你遇到读取文件报错，请检查 Xcode 内 **Signing & Capabilities** 页面下是否移除了 App Sandbox 权限项，或者查看 `.pbxproj` 文件中对应选项是否设置为 `NO`。
+*   **Q: 无法正确读取系统当前的配置文件状态或受到 `App Sandbox` 限制？**
+    *   **A:** 我们需要读写位于用户主目录下的系统隐式配置文件，因此必需确保项目的 `App Sandbox` 已彻底禁用。如果你遇到读取文件报错，请检查 Xcode 内 **Signing & Capabilities** 页面下是否移除了 App Sandbox 权限项，或者查看 `.pbxproj` 文件中对应选项是否设置为 `NO`。
 
 ## 许可证
 
-此项目基于 MIT 许可证开放源代码。
+此项目基于 [MIT 许可证](LICENSE) 开放源代码。
